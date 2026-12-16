@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "ServiceBooking": {
+      "title": "ServiceBooking",
+      "description": "Automotive service booking and enquiry submitted by a customer.",
+      "type": "object",
+      "properties": {
+        "bookingRef": {
+          "type": "string",
+          "description": "Human-readable booking reference code",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Optional Firebase Auth UID if user was signed in",
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "mobileNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]{8,20}$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "vehicleBrand": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "vehicleModel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "fuelType": {
+          "type": "string",
+          "enum": ["Petrol", "Diesel", "CNG", "Hybrid", "Electric (EV)"]
+        },
+        "registrationNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-\\s]{4,20}$"
+        },
+        "requiredService": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "additionalServices": {
+          "type": "array",
+          "description": "Optional extra service add-ons selected"
+        },
+        "serviceMode": {
+          "type": "string",
+          "enum": ["Workshop Drop-Off", "Doorstep Pickup & Drop", "On-Site Inspection"]
+        },
+        "pickupAddress": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "preferredDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "preferredSlot": {
+          "type": "string",
+          "enum": [
+            "09:00 AM - 11:00 AM",
+            "11:00 AM - 01:00 PM",
+            "02:00 PM - 04:00 PM",
+            "04:00 PM - 06:00 PM"
+          ]
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["Standard Scheduled", "Priority Same-Day", "Breakdown Assistance"]
+        },
+        "additionalMessage": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "in_service", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingRef",
+        "customerName",
+        "mobileNumber",
+        "email",
+        "vehicleBrand",
+        "vehicleModel",
+        "fuelType",
+        "registrationNumber",
+        "requiredService",
+        "additionalServices",
+        "serviceMode",
+        "preferredDate",
+        "preferredSlot",
+        "urgency",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FleetEnquiry": {
+      "title": "FleetEnquiry",
+      "description": "Corporate fleet consultation and scheduled maintenance request.",
+      "type": "object",
+      "properties": {
+        "enquiryRef": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "contactPerson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "mobileNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "fleetSize": {
+          "type": "string",
+          "enum": ["2-5 Vehicles", "6-15 Vehicles", "16-50 Vehicles", "50+ Vehicles"]
+        },
+        "vehicleCategories": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "serviceFrequency": {
+          "type": "string",
+          "enum": ["Monthly Scheduled", "Quarterly Preventive", "On-Demand & Breakdown", "Annual Contract"]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "active", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "enquiryRef",
+        "companyName",
+        "contactPerson",
+        "mobileNumber",
+        "email",
+        "fleetSize",
+        "vehicleCategories",
+        "serviceFrequency",
+        "status",
+        "createdAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "General customer contact message.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "mobileNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "mobileNumber",
+        "email",
+        "subject",
+        "message",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/ServiceBooking"
+      },
+      "description": "Customer automotive service bookings. Public create with strict schema validation; reads and status management restricted to owner or verified Autonivo admin."
+    },
+    "/fleet_enquiries/{enquiryId}": {
+      "schema": {
+        "$ref": "#/entities/FleetEnquiry"
+      },
+      "description": "Corporate fleet consultation enquiries."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ContactMessage"
+      },
+      "description": "General contact messages from the website contact form."
+    }
+  }
+}

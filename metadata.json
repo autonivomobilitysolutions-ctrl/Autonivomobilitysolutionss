@@ -1,0 +1,6 @@
+{
+  "name": "Autonivo Mobility Solutions",
+  "description": "Complete automotive maintenance, precision vehicle care, fleet servicing, and instant WhatsApp booking by Autonivo Mobility Solutions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

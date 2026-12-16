@@ -1,0 +1,204 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net - Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'autonivomobilitysolutions@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOwnerField(data) {
+      return data.ownerId == null || (isVerifiedUser() && data.ownerId == request.auth.uid);
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+        'bookingRef', 'ownerId', 'customerName', 'mobileNumber', 'email',
+        'vehicleBrand', 'vehicleModel', 'fuelType', 'registrationNumber',
+        'requiredService', 'additionalServices', 'serviceMode', 'pickupAddress',
+        'preferredDate', 'preferredSlot', 'urgency', 'additionalMessage',
+        'status', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'bookingRef', 'ownerId', 'customerName', 'mobileNumber', 'email',
+        'vehicleBrand', 'vehicleModel', 'fuelType', 'registrationNumber',
+        'requiredService', 'additionalServices', 'serviceMode', 'pickupAddress',
+        'preferredDate', 'preferredSlot', 'urgency', 'additionalMessage',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && data.bookingRef is string && data.bookingRef.size() >= 4 && data.bookingRef.size() <= 24 && data.bookingRef.matches('^[A-Z0-9\\-]+$')
+      && isValidOwnerField(data)
+      && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80
+      && data.mobileNumber is string && data.mobileNumber.size() >= 8 && data.mobileNumber.size() <= 20
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+      && data.vehicleBrand is string && data.vehicleBrand.size() >= 2 && data.vehicleBrand.size() <= 50
+      && data.vehicleModel is string && data.vehicleModel.size() >= 1 && data.vehicleModel.size() <= 60
+      && data.fuelType in ['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Electric (EV)']
+      && data.registrationNumber is string && data.registrationNumber.size() >= 4 && data.registrationNumber.size() <= 20
+      && data.requiredService is string && data.requiredService.size() >= 3 && data.requiredService.size() <= 100
+      && data.additionalServices is list && data.additionalServices.size() <= 12
+      && (data.additionalServices.size() == 0 || data.additionalServices[0] is string)
+      && data.serviceMode in ['Workshop Drop-Off', 'Doorstep Pickup & Drop', 'On-Site Inspection']
+      && data.pickupAddress is string && data.pickupAddress.size() <= 250
+      && data.preferredDate is string && data.preferredDate.size() >= 8 && data.preferredDate.size() <= 20
+      && data.preferredSlot in ['09:00 AM - 11:00 AM', '11:00 AM - 01:00 PM', '02:00 PM - 04:00 PM', '04:00 PM - 06:00 PM']
+      && data.urgency in ['Standard Scheduled', 'Priority Same-Day', 'Breakdown Assistance']
+      && data.additionalMessage is string && data.additionalMessage.size() <= 1000
+      && data.status in ['pending', 'confirmed', 'in_service', 'completed', 'cancelled']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidFleetEnquiry(data) {
+      return data.keys().hasAll([
+        'enquiryRef', 'ownerId', 'companyName', 'contactPerson', 'mobileNumber',
+        'email', 'fleetSize', 'vehicleCategories', 'serviceFrequency',
+        'message', 'status', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'enquiryRef', 'ownerId', 'companyName', 'contactPerson', 'mobileNumber',
+        'email', 'fleetSize', 'vehicleCategories', 'serviceFrequency',
+        'message', 'status', 'createdAt'
+      ])
+      && data.enquiryRef is string && data.enquiryRef.size() >= 4 && data.enquiryRef.size() <= 24 && data.enquiryRef.matches('^[A-Z0-9\\-]+$')
+      && isValidOwnerField(data)
+      && data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 100
+      && data.contactPerson is string && data.contactPerson.size() >= 2 && data.contactPerson.size() <= 80
+      && data.mobileNumber is string && data.mobileNumber.size() >= 8 && data.mobileNumber.size() <= 20
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+      && data.fleetSize in ['2-5 Vehicles', '6-15 Vehicles', '16-50 Vehicles', '50+ Vehicles']
+      && data.vehicleCategories is string && data.vehicleCategories.size() >= 2 && data.vehicleCategories.size() <= 150
+      && data.serviceFrequency in ['Monthly Scheduled', 'Quarterly Preventive', 'On-Demand & Breakdown', 'Annual Contract']
+      && data.message is string && data.message.size() <= 1000
+      && data.status in ['new', 'contacted', 'active', 'archived']
+      && data.createdAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+        'ownerId', 'name', 'mobileNumber', 'email', 'subject', 'message', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'name', 'mobileNumber', 'email', 'subject', 'message', 'createdAt'
+      ])
+      && isValidOwnerField(data)
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+      && data.mobileNumber is string && data.mobileNumber.size() >= 8 && data.mobileNumber.size() <= 20
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+      && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 120
+      && data.message is string && data.message.size() >= 5 && data.message.size() <= 1200
+      && data.createdAt is timestamp;
+    }
+
+    // Connection test probe (non-PII health check document)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admins directory (managed in Firebase console)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && request.auth.uid == adminId;
+    }
+
+    // Service Bookings
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().ownerId == request.auth.uid)
+      );
+
+      allow list: if isAdmin() || (
+        isVerifiedUser() && resource.data.ownerId == request.auth.uid
+      );
+
+      allow create: if isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && incoming().bookingRef == existing().bookingRef
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isVerifiedUser()
+            && existing().ownerId == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    // Fleet Enquiries
+    match /fleet_enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().ownerId == request.auth.uid)
+      );
+
+      allow list: if isAdmin() || (
+        isVerifiedUser() && resource.data.ownerId == request.auth.uid
+      );
+
+      allow create: if isValidId(enquiryId)
+        && isValidFleetEnquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidId(enquiryId)
+        && isValidFleetEnquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && incoming().enquiryRef == existing().enquiryRef
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Contact Messages
+    match /contact_messages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update, delete: if isValidId(messageId) && isAdmin();
+    }
+  }
+}
