@@ -11,6 +11,7 @@ import {
   where,
   type Timestamp,
 } from 'firebase/firestore';
+import type { VehicleSegment } from '../data/services';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 
 export type FuelType = 'Petrol' | 'Diesel' | 'CNG' | 'Hybrid' | 'Electric (EV)';
@@ -38,12 +39,14 @@ export interface ServiceBookingInput {
   customerName: string;
   mobileNumber: string;
   email: string;
+  vehicleSegment: VehicleSegment;
   vehicleBrand: string;
   vehicleModel: string;
   fuelType: FuelType;
   registrationNumber: string;
   requiredService: string;
   additionalServices: string[];
+  estimatedTotalLabel: string;
   serviceMode: ServiceMode;
   pickupAddress: string;
   preferredDate: string;
@@ -91,7 +94,7 @@ export interface ContactMessageInput {
   message: string;
 }
 
-function generateReference(prefix: string): string {
+export function generateReference(prefix: string): string {
   const randomPart = Math.random().toString(36).substring(2, 7).toUpperCase();
   const timePart = Date.now().toString(36).slice(-4).toUpperCase();
   return `${prefix}-${timePart}${randomPart}`;
@@ -108,8 +111,9 @@ function sanitizeText(val: string, maxLen: number): string {
 
 export async function submitServiceBooking(
   input: ServiceBookingInput,
+  providedRef?: string,
 ): Promise<{ bookingRef: string; docId: string; persistedToFirebase: boolean }> {
-  const bookingRef = generateReference('ANV');
+  const bookingRef = providedRef || generateReference('ANV');
   const docId = generateDocId('bk');
   const currentUser = auth.currentUser;
   const ownerId = currentUser && currentUser.emailVerified ? currentUser.uid : null;
@@ -120,12 +124,16 @@ export async function submitServiceBooking(
     customerName: sanitizeText(input.customerName, 80),
     mobileNumber: sanitizeText(input.mobileNumber, 20),
     email: sanitizeText(input.email, 120),
+    vehicleSegment: input.vehicleSegment,
     vehicleBrand: sanitizeText(input.vehicleBrand, 50),
     vehicleModel: sanitizeText(input.vehicleModel, 60),
     fuelType: input.fuelType,
     registrationNumber: sanitizeText(input.registrationNumber.toUpperCase(), 20),
-    requiredService: sanitizeText(input.requiredService, 100),
-    additionalServices: input.additionalServices.slice(0, 12).map((s) => sanitizeText(s, 80)),
+    requiredService: sanitizeText(input.requiredService, 120),
+    additionalServices: input.additionalServices
+      .slice(0, 30)
+      .map((s) => sanitizeText(s, 120)),
+    estimatedTotalLabel: sanitizeText(input.estimatedTotalLabel, 80),
     serviceMode: input.serviceMode,
     pickupAddress: sanitizeText(input.pickupAddress, 250),
     preferredDate: sanitizeText(input.preferredDate, 20),
@@ -147,8 +155,9 @@ export async function submitServiceBooking(
 
 export async function submitFleetEnquiry(
   input: FleetEnquiryInput,
+  providedRef?: string,
 ): Promise<{ enquiryRef: string; docId: string }> {
-  const enquiryRef = generateReference('FLT');
+  const enquiryRef = providedRef || generateReference('FLT');
   const docId = generateDocId('flt');
   const currentUser = auth.currentUser;
   const ownerId = currentUser && currentUser.emailVerified ? currentUser.uid : null;

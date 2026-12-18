@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Loader2, MessageCircle } from 'lucide-react';
 import {
+  generateReference,
   submitFleetEnquiry,
   type FleetFrequencyOption,
   type FleetSizeOption,
@@ -81,30 +82,26 @@ export function FleetConsultationForm() {
       message: message.trim(),
     };
 
+    const enquiryRef = generateReference('FLT');
+    const whatsappUrl = buildFleetWhatsAppUrl({
+      enquiryRef,
+      ...input,
+    });
+    triggerWhatsAppDispatch(whatsappUrl);
+
     try {
-      const res = await submitFleetEnquiry(input);
-      const whatsappUrl = buildFleetWhatsAppUrl({
-        enquiryRef: res.enquiryRef,
-        ...input,
-      });
+      const res = await submitFleetEnquiry(input, enquiryRef);
       setSubmittedResult({
         enquiryRef: res.enquiryRef,
         persisted: true,
         whatsappUrl,
       });
-      triggerWhatsAppDispatch(whatsappUrl);
     } catch {
-      const fallbackRef = `FLT-${Date.now().toString(36).slice(-5).toUpperCase()}`;
-      const fallbackUrl = buildFleetWhatsAppUrl({
-        enquiryRef: fallbackRef,
-        ...input,
-      });
       setSubmittedResult({
-        enquiryRef: fallbackRef,
+        enquiryRef,
         persisted: false,
-        whatsappUrl: fallbackUrl,
+        whatsappUrl,
       });
-      triggerWhatsAppDispatch(fallbackUrl);
     } finally {
       setSubmitting(false);
     }
@@ -112,17 +109,20 @@ export function FleetConsultationForm() {
 
   if (submittedResult) {
     return (
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
+      <div className="bg-white border border-zinc-200 rounded-2xl p-6 sm:p-8 space-y-5">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-display text-lg font-bold text-[#101827]">
+            <h3 className="font-display text-lg font-bold text-[#111114]">
               {submittedResult.persisted
                 ? 'Fleet Consultation Request Saved'
                 : 'Ready to Send via WhatsApp'}
             </h3>
-            <p className="text-sm text-[#4B5565] mt-1">
-              Reference <span className="font-mono font-semibold">{submittedResult.enquiryRef}</span>{' '}
+            <p className="text-sm text-[#52525B] mt-1">
+              Reference{' '}
+              <span className="font-mono font-semibold text-[#DC2626]">
+                {submittedResult.enquiryRef}
+              </span>{' '}
               for {companyName} ({fleetSize}).
             </p>
           </div>
@@ -139,7 +139,7 @@ export function FleetConsultationForm() {
         <button
           type="button"
           onClick={() => setSubmittedResult(null)}
-          className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+          className="text-xs font-semibold text-[#DC2626] hover:underline cursor-pointer"
         >
           Submit another fleet enquiry
         </button>
@@ -150,14 +150,15 @@ export function FleetConsultationForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5"
+      className="bg-white border border-zinc-200 rounded-2xl p-6 sm:p-8 space-y-5"
     >
       <div>
-        <h3 className="font-display text-xl font-bold text-[#101827]">
+        <h3 className="font-display text-xl font-bold text-[#111114]">
           Request a Fleet Consultation
         </h3>
-        <p className="text-sm text-[#4B5565] mt-1">
-          Share your fleet profile for tailored maintenance scheduling and corporate support.
+        <p className="text-sm text-[#52525B] mt-1">
+          Share your fleet profile for corporate rates, monthly reporting, and reefer or
+          commercial vehicle contracts.
         </p>
       </div>
 
@@ -169,7 +170,7 @@ export function FleetConsultationForm() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+          <label className="block text-xs font-semibold text-[#111114] mb-1.5">
             Company Name *
           </label>
           <input
@@ -177,11 +178,11 @@ export function FleetConsultationForm() {
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
             placeholder="Organization or business name"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#101827] focus:outline-none focus:border-[#2563EB]"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 text-sm text-[#111114] focus:outline-none focus:border-[#DC2626]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+          <label className="block text-xs font-semibold text-[#111114] mb-1.5">
             Contact Person *
           </label>
           <input
@@ -189,11 +190,11 @@ export function FleetConsultationForm() {
             value={contactPerson}
             onChange={(e) => setContactPerson(e.target.value)}
             placeholder="Fleet manager or coordinator"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#101827] focus:outline-none focus:border-[#2563EB]"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 text-sm text-[#111114] focus:outline-none focus:border-[#DC2626]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+          <label className="block text-xs font-semibold text-[#111114] mb-1.5">
             Mobile Number *
           </label>
           <input
@@ -201,11 +202,11 @@ export function FleetConsultationForm() {
             value={mobileNumber}
             onChange={(e) => setMobileNumber(e.target.value)}
             placeholder="10-digit mobile number"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#101827] tabular-nums focus:outline-none focus:border-[#2563EB]"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 text-sm text-[#111114] tabular-nums focus:outline-none focus:border-[#DC2626]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+          <label className="block text-xs font-semibold text-[#111114] mb-1.5">
             Business Email *
           </label>
           <input
@@ -213,17 +214,17 @@ export function FleetConsultationForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="fleet@company.com"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#101827] focus:outline-none focus:border-[#2563EB]"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 text-sm text-[#111114] focus:outline-none focus:border-[#DC2626]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+          <label className="block text-xs font-semibold text-[#111114] mb-1.5">
             Fleet Size *
           </label>
           <select
             value={fleetSize}
             onChange={(e) => setFleetSize(e.target.value as FleetSizeOption)}
-            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#101827] bg-white focus:outline-none focus:border-[#2563EB]"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 text-sm text-[#111114] bg-white focus:outline-none focus:border-[#DC2626]"
           >
             {FLEET_SIZES.map((sz) => (
               <option key={sz} value={sz}>
@@ -233,7 +234,7 @@ export function FleetConsultationForm() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+          <label className="block text-xs font-semibold text-[#111114] mb-1.5">
             Service Cadence *
           </label>
           <select
@@ -241,7 +242,7 @@ export function FleetConsultationForm() {
             onChange={(e) =>
               setServiceFrequency(e.target.value as FleetFrequencyOption)
             }
-            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#101827] bg-white focus:outline-none focus:border-[#2563EB]"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 text-sm text-[#111114] bg-white focus:outline-none focus:border-[#DC2626]"
           >
             {FLEET_FREQUENCIES.map((freq) => (
               <option key={freq} value={freq}>
@@ -253,35 +254,35 @@ export function FleetConsultationForm() {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+        <label className="block text-xs font-semibold text-[#111114] mb-1.5">
           Vehicle Categories *
         </label>
         <input
           type="text"
           value={vehicleCategories}
           onChange={(e) => setVehicleCategories(e.target.value)}
-          placeholder="e.g., Executive Sedans, Compact SUVs, Light Commercial Vans"
-          className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#101827] focus:outline-none focus:border-[#2563EB]"
+          placeholder="e.g., Executive Sedans, LCVs, Reefer Units"
+          className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 text-sm text-[#111114] focus:outline-none focus:border-[#DC2626]"
         />
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+        <label className="block text-xs font-semibold text-[#111114] mb-1.5">
           Additional Fleet Requirements
         </label>
         <textarea
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Operating locations, preferred turnaround windows, or inspection needs"
-          className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-[#101827] focus:outline-none focus:border-[#2563EB]"
+          placeholder="Operating hubs, reefer cooling needs, or monthly AMC scope"
+          className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 text-sm text-[#111114] focus:outline-none focus:border-[#DC2626]"
         />
       </div>
 
       <button
         type="submit"
         disabled={submitting}
-        className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer"
+        className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer"
       >
         {submitting ? (
           <>

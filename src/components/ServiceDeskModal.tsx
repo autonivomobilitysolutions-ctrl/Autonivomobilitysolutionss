@@ -90,19 +90,17 @@ export function ServiceDeskModal({ open, onClose }: ServiceDeskModalProps) {
     >
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-[#101827]/70 backdrop-blur-xs"
+        className="fixed inset-0 bg-[#0B0B0D]/75 backdrop-blur-xs"
       />
-      <div className="relative z-10 w-full max-w-3xl bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div className="relative z-10 w-full max-w-3xl bg-white border border-zinc-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+        <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#2563EB]" />
+            <ShieldCheck className="w-5 h-5 text-[#DC2626]" />
             <div>
-              <h2 className="font-display text-base font-bold text-[#101827]">
-                {adminMode
-                  ? 'Autonivo Admin Service Desk'
-                  : 'My Service Bookings'}
+              <h2 className="font-display text-base font-bold text-[#111114]">
+                {adminMode ? 'Autonivo Admin Service Desk' : 'My Service Bookings'}
               </h2>
-              <p className="text-xs text-[#4B5565]">
+              <p className="text-xs text-[#52525B]">
                 {user
                   ? `Signed in as ${user.email}`
                   : 'Sign in with Google to view or manage your bookings'}
@@ -114,7 +112,7 @@ export function ServiceDeskModal({ open, onClose }: ServiceDeskModalProps) {
               <button
                 type="button"
                 onClick={() => void signOutUser()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-[#4B5565] hover:text-[#101827] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium text-[#52525B] hover:text-[#111114] cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>
@@ -124,7 +122,7 @@ export function ServiceDeskModal({ open, onClose }: ServiceDeskModalProps) {
               type="button"
               onClick={onClose}
               aria-label="Close Service Desk"
-              className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 cursor-pointer"
+              className="w-8 h-8 rounded-lg border border-zinc-200 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -134,7 +132,7 @@ export function ServiceDeskModal({ open, onClose }: ServiceDeskModalProps) {
         <div className="p-6 overflow-y-auto flex-1">
           {!user ? (
             <div className="py-10 text-center space-y-4">
-              <p className="text-sm text-[#4B5565] max-w-md mx-auto">
+              <p className="text-sm text-[#52525B] max-w-md mx-auto">
                 Sign in with your Google account to track bookings submitted while signed
                 in, or sign in with the authorized Autonivo admin account to manage the
                 workshop queue.
@@ -142,15 +140,15 @@ export function ServiceDeskModal({ open, onClose }: ServiceDeskModalProps) {
               <button
                 type="button"
                 onClick={() => void signInWithGoogle()}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#101827] hover:bg-[#1B2538] text-white text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#0B0B0D] hover:bg-[#1F1F24] text-white text-sm font-semibold transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Sign in with Google</span>
               </button>
             </div>
           ) : loading ? (
-            <div className="py-12 flex items-center justify-center gap-2 text-sm text-[#4B5565]">
-              <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
+            <div className="py-12 flex items-center justify-center gap-2 text-sm text-[#52525B]">
+              <Loader2 className="w-4 h-4 animate-spin text-[#DC2626]" />
               <span>Loading Firestore records...</span>
             </div>
           ) : errorMsg ? (
@@ -158,7 +156,7 @@ export function ServiceDeskModal({ open, onClose }: ServiceDeskModalProps) {
               {errorMsg}
             </div>
           ) : bookings.length === 0 ? (
-            <div className="py-10 text-center text-sm text-[#4B5565]">
+            <div className="py-10 text-center text-sm text-[#52525B]">
               No bookings found for this account yet.
             </div>
           ) : (
@@ -166,11 +164,11 @@ export function ServiceDeskModal({ open, onClose }: ServiceDeskModalProps) {
               {bookings.map((bk) => (
                 <div
                   key={bk.id}
-                  className="p-4 rounded-xl border border-slate-200 bg-[#F5F7FA] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="p-4 rounded-xl border border-zinc-200 bg-[#F6F6F8] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5565]">
-                      <span className="font-mono font-semibold text-[#2563EB]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#52525B]">
+                      <span className="font-mono font-semibold text-[#DC2626]">
                         {bk.bookingRef}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -180,11 +178,12 @@ export function ServiceDeskModal({ open, onClose }: ServiceDeskModalProps) {
                         {bk.preferredDate} ({bk.preferredSlot})
                       </span>
                     </div>
-                    <div className="font-display text-sm font-bold text-[#101827]">
-                      {bk.vehicleBrand} {bk.vehicleModel} — {bk.requiredService}
+                    <div className="font-display text-sm font-bold text-[#111114]">
+                      {bk.vehicleSegment} · {bk.vehicleBrand} {bk.vehicleModel} —{' '}
+                      {bk.requiredService}
                     </div>
-                    <div className="text-xs text-[#4B5565]">
-                      {bk.customerName} · {bk.mobileNumber} · {bk.serviceMode}
+                    <div className="text-xs text-[#52525B]">
+                      {bk.customerName} · {bk.mobileNumber} · {bk.estimatedTotalLabel}
                     </div>
                   </div>
 
@@ -195,7 +194,7 @@ export function ServiceDeskModal({ open, onClose }: ServiceDeskModalProps) {
                         onChange={(e) =>
                           void handleStatusChange(bk.id, e.target.value as BookingStatus)
                         }
-                        className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#101827]"
+                        className="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-[#111114]"
                       >
                         {STATUS_OPTIONS.map((st) => (
                           <option key={st} value={st}>
@@ -205,7 +204,7 @@ export function ServiceDeskModal({ open, onClose }: ServiceDeskModalProps) {
                       </select>
                     ) : (
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold uppercase text-[#101827]">
+                        <span className="text-xs font-semibold uppercase text-[#111114]">
                           {bk.status.replace('_', ' ')}
                         </span>
                         {bk.status === 'pending' && (

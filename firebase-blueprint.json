@@ -2,7 +2,7 @@
   "entities": {
     "ServiceBooking": {
       "title": "ServiceBooking",
-      "description": "Automotive service booking and enquiry submitted by a customer.",
+      "description": "Automotive service booking and multi-service rate card selection submitted by a customer.",
       "type": "object",
       "properties": {
         "bookingRef": {
@@ -34,6 +34,10 @@
           "minLength": 5,
           "maxLength": 120
         },
+        "vehicleSegment": {
+          "type": "string",
+          "enum": ["Hatchback", "Sedan", "SUV / MUV", "Commercial / EV", "Luxury / Other"]
+        },
         "vehicleBrand": {
           "type": "string",
           "minLength": 2,
@@ -57,11 +61,15 @@
         "requiredService": {
           "type": "string",
           "minLength": 3,
-          "maxLength": 100
+          "maxLength": 120
         },
         "additionalServices": {
           "type": "array",
-          "description": "Optional extra service add-ons selected"
+          "description": "Bounded list of ticked services with category and indicative price"
+        },
+        "estimatedTotalLabel": {
+          "type": "string",
+          "maxLength": 80
         },
         "serviceMode": {
           "type": "string",
@@ -111,12 +119,14 @@
         "customerName",
         "mobileNumber",
         "email",
+        "vehicleSegment",
         "vehicleBrand",
         "vehicleModel",
         "fuelType",
         "registrationNumber",
         "requiredService",
         "additionalServices",
+        "estimatedTotalLabel",
         "serviceMode",
         "preferredDate",
         "preferredSlot",
@@ -256,7 +266,7 @@
       "schema": {
         "$ref": "#/entities/ServiceBooking"
       },
-      "description": "Customer automotive service bookings. Public create with strict schema validation; reads and status management restricted to owner or verified Autonivo admin."
+      "description": "Customer automotive service bookings with ticked rate card items."
     },
     "/fleet_enquiries/{enquiryId}": {
       "schema": {

@@ -42,14 +42,14 @@ service cloud.firestore {
     function isValidBooking(data) {
       return data.keys().hasAll([
         'bookingRef', 'ownerId', 'customerName', 'mobileNumber', 'email',
-        'vehicleBrand', 'vehicleModel', 'fuelType', 'registrationNumber',
-        'requiredService', 'additionalServices', 'serviceMode', 'pickupAddress',
+        'vehicleSegment', 'vehicleBrand', 'vehicleModel', 'fuelType', 'registrationNumber',
+        'requiredService', 'additionalServices', 'estimatedTotalLabel', 'serviceMode', 'pickupAddress',
         'preferredDate', 'preferredSlot', 'urgency', 'additionalMessage',
         'status', 'createdAt', 'updatedAt'
       ]) && data.keys().hasOnly([
         'bookingRef', 'ownerId', 'customerName', 'mobileNumber', 'email',
-        'vehicleBrand', 'vehicleModel', 'fuelType', 'registrationNumber',
-        'requiredService', 'additionalServices', 'serviceMode', 'pickupAddress',
+        'vehicleSegment', 'vehicleBrand', 'vehicleModel', 'fuelType', 'registrationNumber',
+        'requiredService', 'additionalServices', 'estimatedTotalLabel', 'serviceMode', 'pickupAddress',
         'preferredDate', 'preferredSlot', 'urgency', 'additionalMessage',
         'status', 'createdAt', 'updatedAt'
       ])
@@ -58,13 +58,15 @@ service cloud.firestore {
       && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80
       && data.mobileNumber is string && data.mobileNumber.size() >= 8 && data.mobileNumber.size() <= 20
       && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+      && data.vehicleSegment in ['Hatchback', 'Sedan', 'SUV / MUV', 'Commercial / EV', 'Luxury / Other']
       && data.vehicleBrand is string && data.vehicleBrand.size() >= 2 && data.vehicleBrand.size() <= 50
       && data.vehicleModel is string && data.vehicleModel.size() >= 1 && data.vehicleModel.size() <= 60
       && data.fuelType in ['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Electric (EV)']
       && data.registrationNumber is string && data.registrationNumber.size() >= 4 && data.registrationNumber.size() <= 20
-      && data.requiredService is string && data.requiredService.size() >= 3 && data.requiredService.size() <= 100
-      && data.additionalServices is list && data.additionalServices.size() <= 12
+      && data.requiredService is string && data.requiredService.size() >= 3 && data.requiredService.size() <= 120
+      && data.additionalServices is list && data.additionalServices.size() <= 30
       && (data.additionalServices.size() == 0 || data.additionalServices[0] is string)
+      && data.estimatedTotalLabel is string && data.estimatedTotalLabel.size() <= 80
       && data.serviceMode in ['Workshop Drop-Off', 'Doorstep Pickup & Drop', 'On-Site Inspection']
       && data.pickupAddress is string && data.pickupAddress.size() <= 250
       && data.preferredDate is string && data.preferredDate.size() >= 8 && data.preferredDate.size() <= 20
@@ -115,17 +117,14 @@ service cloud.firestore {
       && data.createdAt is timestamp;
     }
 
-    // Connection test probe (non-PII health check document)
     match /test/connection {
       allow get: if true;
     }
 
-    // Admins directory (managed in Firebase console)
     match /admins/{adminId} {
       allow get: if isSignedIn() && request.auth.uid == adminId;
     }
 
-    // Service Bookings
     match /bookings/{bookingId} {
       allow get: if isValidId(bookingId) && (
         isAdmin() ||
@@ -162,7 +161,6 @@ service cloud.firestore {
       allow delete: if isValidId(bookingId) && isAdmin();
     }
 
-    // Fleet Enquiries
     match /fleet_enquiries/{enquiryId} {
       allow get: if isValidId(enquiryId) && (
         isAdmin() ||
@@ -189,7 +187,6 @@ service cloud.firestore {
       allow delete: if isValidId(enquiryId) && isAdmin();
     }
 
-    // Contact Messages
     match /contact_messages/{messageId} {
       allow get: if isValidId(messageId) && isAdmin();
       allow list: if isAdmin();

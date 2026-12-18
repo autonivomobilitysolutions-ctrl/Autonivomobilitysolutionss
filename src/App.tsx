@@ -11,7 +11,11 @@ import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { ServiceDeskModal } from './components/ServiceDeskModal';
 import { ServiceDetailDrawer } from './components/ServiceDetailDrawer';
-import { AUTOMOTIVE_SERVICES, type AutomotiveServiceItem } from './data/services';
+import {
+  SERVICE_CATEGORIES,
+  type ServiceCategory,
+  type VehicleSegment,
+} from './data/services';
 import type { ServiceMode } from './lib/bookingService';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
@@ -36,37 +40,46 @@ function ScrollToTop() {
 }
 
 function AppShell() {
-  const [preselectedService, setPreselectedService] = useState(
-    AUTOMOTIVE_SERVICES[0].title,
+  const [vehicleSegment, setVehicleSegment] =
+    useState<VehicleSegment>('Hatchback');
+  const [activeCategoryId, setActiveCategoryId] = useState(
+    SERVICE_CATEGORIES[0].id,
   );
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([
+    'pm-standard',
+  ]);
   const [preselectedMode, setPreselectedMode] =
     useState<ServiceMode>('Workshop Drop-Off');
-  const [activeDrawerService, setActiveDrawerService] =
-    useState<AutomotiveServiceItem | null>(null);
+  const [activeDrawerCategory, setActiveDrawerCategory] =
+    useState<ServiceCategory | null>(null);
   const [serviceDeskOpen, setServiceDeskOpen] = useState(false);
 
   const location = useLocation();
   const navigate = useNavigate();
 
-  const handleSelectServiceAndMode = (title: string, mode?: ServiceMode) => {
-    setPreselectedService(title);
-    if (mode) {
-      setPreselectedMode(mode);
-    }
+  const toggleServiceId = (serviceId: string) => {
+    setSelectedServiceIds((prev) =>
+      prev.includes(serviceId)
+        ? prev.filter((id) => id !== serviceId)
+        : [...prev, serviceId],
+    );
   };
 
-  const handleBookServiceFromAnywhere = (
-    serviceTitle?: string,
-    mode?: ServiceMode,
-  ) => {
-    if (serviceTitle) {
-      setPreselectedService(serviceTitle);
+  const clearSelectedServices = () => {
+    setSelectedServiceIds([]);
+  };
+
+  const handleBookFromAnywhere = (categoryId?: string, mode?: ServiceMode) => {
+    if (categoryId) {
+      setActiveCategoryId(categoryId);
     }
     if (mode) {
       setPreselectedMode(mode);
     }
     if (location.pathname === '/') {
-      document.getElementById('book-service')?.scrollIntoView({ behavior: 'smooth' });
+      document
+        .getElementById('book-service')
+        ?.scrollIntoView({ behavior: 'smooth' });
     } else if (location.pathname === '/services') {
       document
         .getElementById('services-booking-panel')
@@ -77,9 +90,9 @@ function AppShell() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#172033]">
+    <div className="min-h-screen flex flex-col bg-[#F6F6F8] text-[#111114]">
       <ScrollToTop />
-      <Navbar onBookServiceClick={() => handleBookServiceFromAnywhere()} />
+      <Navbar onBookServiceClick={() => handleBookFromAnywhere()} />
 
       <main className="flex-1">
         <Routes>
@@ -87,10 +100,16 @@ function AppShell() {
             path="/"
             element={
               <HomePage
-                preselectedService={preselectedService}
+                vehicleSegment={vehicleSegment}
+                onChangeVehicleSegment={setVehicleSegment}
+                activeCategoryId={activeCategoryId}
+                onChangeActiveCategory={setActiveCategoryId}
+                selectedServiceIds={selectedServiceIds}
+                onToggleServiceId={toggleServiceId}
+                onClearSelectedServices={clearSelectedServices}
                 preselectedMode={preselectedMode}
-                onSelectServiceForBooking={handleSelectServiceAndMode}
-                onLearnMoreService={(srv) => setActiveDrawerService(srv)}
+                onSelectMode={setPreselectedMode}
+                onViewRateCard={(cat) => setActiveDrawerCategory(cat)}
                 onOpenServiceDesk={() => setServiceDeskOpen(true)}
               />
             }
@@ -100,10 +119,15 @@ function AppShell() {
             path="/services"
             element={
               <ServicesPage
-                preselectedService={preselectedService}
+                vehicleSegment={vehicleSegment}
+                onChangeVehicleSegment={setVehicleSegment}
+                activeCategoryId={activeCategoryId}
+                onChangeActiveCategory={setActiveCategoryId}
+                selectedServiceIds={selectedServiceIds}
+                onToggleServiceId={toggleServiceId}
+                onClearSelectedServices={clearSelectedServices}
                 preselectedMode={preselectedMode}
-                onSelectServiceForBooking={(title) => setPreselectedService(title)}
-                onLearnMoreService={(srv) => setActiveDrawerService(srv)}
+                onViewRateCard={(cat) => setActiveDrawerCategory(cat)}
                 onOpenServiceDesk={() => setServiceDeskOpen(true)}
               />
             }
@@ -113,7 +137,13 @@ function AppShell() {
             path="/contact"
             element={
               <ContactPage
-                preselectedService={preselectedService}
+                vehicleSegment={vehicleSegment}
+                onChangeVehicleSegment={setVehicleSegment}
+                activeCategoryId={activeCategoryId}
+                onChangeActiveCategory={setActiveCategoryId}
+                selectedServiceIds={selectedServiceIds}
+                onToggleServiceId={toggleServiceId}
+                onClearSelectedServices={clearSelectedServices}
                 preselectedMode={preselectedMode}
                 onOpenServiceDesk={() => setServiceDeskOpen(true)}
               />
@@ -125,10 +155,16 @@ function AppShell() {
             path="*"
             element={
               <HomePage
-                preselectedService={preselectedService}
+                vehicleSegment={vehicleSegment}
+                onChangeVehicleSegment={setVehicleSegment}
+                activeCategoryId={activeCategoryId}
+                onChangeActiveCategory={setActiveCategoryId}
+                selectedServiceIds={selectedServiceIds}
+                onToggleServiceId={toggleServiceId}
+                onClearSelectedServices={clearSelectedServices}
                 preselectedMode={preselectedMode}
-                onSelectServiceForBooking={handleSelectServiceAndMode}
-                onLearnMoreService={(srv) => setActiveDrawerService(srv)}
+                onSelectMode={setPreselectedMode}
+                onViewRateCard={(cat) => setActiveDrawerCategory(cat)}
                 onOpenServiceDesk={() => setServiceDeskOpen(true)}
               />
             }
@@ -138,13 +174,17 @@ function AppShell() {
 
       <Footer
         onOpenServiceDesk={() => setServiceDeskOpen(true)}
-        onSelectService={(title) => handleBookServiceFromAnywhere(title)}
+        onSelectCategory={(catId) => handleBookFromAnywhere(catId)}
       />
 
       <ServiceDetailDrawer
-        service={activeDrawerService}
-        onClose={() => setActiveDrawerService(null)}
-        onBookService={(title) => handleBookServiceFromAnywhere(title)}
+        category={activeDrawerCategory}
+        vehicleSegment={vehicleSegment}
+        onChangeSegment={setVehicleSegment}
+        selectedServiceIds={selectedServiceIds}
+        onToggleServiceId={toggleServiceId}
+        onClose={() => setActiveDrawerCategory(null)}
+        onBookSelected={(catId) => handleBookFromAnywhere(catId)}
       />
 
       <ServiceDeskModal

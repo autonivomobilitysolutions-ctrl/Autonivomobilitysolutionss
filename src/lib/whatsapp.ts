@@ -1,22 +1,34 @@
 export const AUTONIVO_COMPANY_NAME = 'Autonivo Mobility Solutions';
 export const AUTONIVO_SHORT_NAME = 'Autonivo Mobility';
+export const AUTONIVO_SLOGAN = 'Move Better. Go Further.';
+export const AUTONIVO_WEBSITE = 'www.autonivomobility.com';
 export const AUTONIVO_WHATSAPP_RAW = '9014558576';
 export const AUTONIVO_WHATSAPP_E164 = '919014558576';
 export const AUTONIVO_PHONE_DISPLAY = '+91 9014558576';
-export const AUTONIVO_EMAIL = 'autonivomobilitysolutions@gmail.com';
-export const AUTONIVO_LOGO_PATH = '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.34.39_PM_6cdb6b81.jpg';
+export const AUTONIVO_EMAIL = 'support@autonivomobility.com';
+export const AUTONIVO_ADDRESS =
+  '266, Surya Nagar, Saraswathi Colony, Uppal, Secunderabad, Hyderabad, Telangana 500039';
+export const AUTONIVO_LOGO_PATH =
+  '/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.34.39_PM_6cdb6b81.jpg';
+
+export interface SelectedServiceLine {
+  categoryTitle: string;
+  name: string;
+  priceLabel: string;
+}
 
 export interface BookingWhatsAppPayload {
   bookingRef: string;
   customerName: string;
   mobileNumber: string;
   email: string;
+  vehicleSegment: string;
   vehicleBrand: string;
   vehicleModel: string;
   fuelType: string;
   registrationNumber: string;
-  requiredService: string;
-  additionalServices: string[];
+  selectedServices: SelectedServiceLine[];
+  estimatedTotalLabel: string;
   serviceMode: string;
   pickupAddress: string;
   preferredDate: string;
@@ -26,10 +38,10 @@ export interface BookingWhatsAppPayload {
 }
 
 export function buildBookingWhatsAppUrl(data: BookingWhatsAppPayload): string {
-  const addonsLine =
-    data.additionalServices.length > 0
-      ? `Add-On Services: ${data.additionalServices.join(', ')}`
-      : 'Add-On Services: None';
+  const serviceLines = data.selectedServices.map(
+    (item, idx) =>
+      `${idx + 1}. [${item.categoryTitle}] ${item.name} (${item.priceLabel})`,
+  );
 
   const pickupLine =
     data.serviceMode === 'Doorstep Pickup & Drop' && data.pickupAddress
@@ -38,15 +50,20 @@ export function buildBookingWhatsAppUrl(data: BookingWhatsAppPayload): string {
 
   const lines = [
     `*NEW SERVICE BOOKING — ${AUTONIVO_SHORT_NAME.toUpperCase()}*`,
+    `_${AUTONIVO_SLOGAN}_`,
     `Booking Ref: ${data.bookingRef}`,
     `--------------------------------`,
     `Customer: ${data.customerName}`,
     `Mobile: ${data.mobileNumber}`,
     `Email: ${data.email}`,
+    `Vehicle Type: ${data.vehicleSegment}`,
     `Vehicle: ${data.vehicleBrand} ${data.vehicleModel} (${data.fuelType})`,
     `Reg. Number: ${data.registrationNumber}`,
-    `Primary Service: ${data.requiredService}`,
-    addonsLine,
+    `--------------------------------`,
+    `*Selected Services (${data.selectedServices.length}):*`,
+    ...serviceLines,
+    `Indicative Total: ${data.estimatedTotalLabel} (Excl. GST)`,
+    `--------------------------------`,
     `Service Mode: ${data.serviceMode}`,
     pickupLine,
     `Preferred Date: ${data.preferredDate}`,
