@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import {
+  Facebook,
   Instagram,
   Linkedin,
   Mail,
@@ -67,7 +68,7 @@ export function Footer({ onOpenServiceDesk, onSelectCategory }: FooterProps) {
                 <MessageCircle className="w-4 h-4" />
               </a>
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/autonivo?hvrq=c2ZuamYwdmIxOHA="
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -76,7 +77,16 @@ export function Footer({ onOpenServiceDesk, onSelectCategory }: FooterProps) {
                 <Instagram className="w-4 h-4" />
               </a>
               <a
-                href="https://linkedin.com"
+                href="https://www.facebook.com/share/18ucCjsyxC/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="w-10 h-10 rounded-lg border border-white/15 flex items-center justify-center text-zinc-300 hover:text-white hover:border-[#DC2626] transition-colors"
+              >
+                <Facebook className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.linkedin.com/company/144277036/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
